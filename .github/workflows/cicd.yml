@@ -1,31 +1,44 @@
+# this is name of the workflow that will be displayed in the Actions Tab
 name: CICD
 
+# Manual click (deliver) workflow whenever user needs
 on:
   workflow_dispatch: 
+    inputs:
+      environment:
+        description: This is the environment value where this workflow runs
+        default: 'dev'
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+          - staging
 
-jobs: 
+jobs:
+  # every job needs seperate runner, its called parallelism
   code:
     runs-on: ubuntu-latest
     steps:
-      - name: Clone the code
-        run: echo "Cloning the code"
-      
+      - name: checkout code
+        run: echo "COde Clone from GitHub"
   build:
     needs: [code]
     runs-on: ubuntu-latest
     steps:
-      - name: Build using Docker
-        run: echo "Building using Docker"
+      - name: Build Docker Container
+        run: echo "Docker Container build"
   test:
     needs: [build]
     runs-on: ubuntu-latest
     steps:
-      - name: Running test cases
-        run: echo "Testing the app"
+      - name: Test the container
+        run: echo "Testing the container"
+        
   deploy:
-    needs: [test]
+    if: inputs.environment == 'dev'
+    needs: [build,test]
     runs-on: ubuntu-latest
     steps:
-      - name: Deploying on the machine
-        run: echo "Deploying the code"
-  
+      - name: Deploying the app
+        run: echo "Docker compose deployed the app"
