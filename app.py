@@ -1,4 +1,4 @@
-# This is Python file
+# This is Python file.
 from flask import Flask, render_template
 
 
